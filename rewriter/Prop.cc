@@ -54,11 +54,17 @@ bool isTImmutableStruct(const ast::ExpressionPtr &expr) {
     return struct_ != nullptr && struct_->cnst == core::Names::Constants::ImmutableStruct() && isT(struct_->scope);
 }
 
+bool isTEquatableStruct(const ast::ExpressionPtr &expr) {
+    auto *struct_ = ast::cast_tree<ast::UnresolvedConstantLit>(expr);
+    return struct_ != nullptr && struct_->cnst == core::Names::Constants::EquatableStruct() && isT(struct_->scope);
+}
+
 enum class SyntacticSuperClass {
     Unknown,
     TStruct,
     TInexactStruct,
     TImmutableStruct,
+    TEquatableStruct,
 };
 
 bool wantSimpleIVarGet(SyntacticSuperClass syntacticSuperClass) {
@@ -66,6 +72,7 @@ bool wantSimpleIVarGet(SyntacticSuperClass syntacticSuperClass) {
         case SyntacticSuperClass::TStruct:
         case SyntacticSuperClass::TInexactStruct:
         case SyntacticSuperClass::TImmutableStruct:
+        case SyntacticSuperClass::TEquatableStruct:
             return true;
         case SyntacticSuperClass::Unknown:
             return false;
@@ -77,6 +84,7 @@ bool knownNonDocument(SyntacticSuperClass syntacticSuperClass) {
         case SyntacticSuperClass::TStruct:
         case SyntacticSuperClass::TInexactStruct:
         case SyntacticSuperClass::TImmutableStruct:
+        case SyntacticSuperClass::TEquatableStruct:
             return true;
         case SyntacticSuperClass::Unknown:
             return false;
@@ -87,6 +95,7 @@ bool wantTypedInitialize(SyntacticSuperClass syntacticSuperClass) {
     switch (syntacticSuperClass) {
         case SyntacticSuperClass::TStruct:
         case SyntacticSuperClass::TImmutableStruct:
+        case SyntacticSuperClass::TEquatableStruct:
             return true;
         case SyntacticSuperClass::TInexactStruct:
         case SyntacticSuperClass::Unknown:
@@ -611,6 +620,8 @@ void Prop::run(core::MutableContext ctx, ast::ClassDef *klass) {
             syntacticSuperClass = SyntacticSuperClass::TInexactStruct;
         } else if (isTImmutableStruct(superClass)) {
             syntacticSuperClass = SyntacticSuperClass::TImmutableStruct;
+        } else if (isTEquatableStruct(superClass)) {
+            syntacticSuperClass = SyntacticSuperClass::TEquatableStruct;
         }
     }
     // The compiler is going to turn the bodies of rewritten prop methods into actual

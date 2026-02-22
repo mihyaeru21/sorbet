@@ -15,6 +15,9 @@ end
 class T::ImmutableStruct < T::InexactStruct
 end
 
+class T::EquatableStruct < T::InexactStruct
+end
+
 module T::Props
   extend T::Helpers
   mixes_in_class_methods(T::Props::ClassMethods)

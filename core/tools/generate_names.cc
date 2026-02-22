@@ -234,6 +234,7 @@ NameDef names[] = {
     {"factory"},
     {"InexactStruct", "InexactStruct", true},
     {"ImmutableStruct", "ImmutableStruct", true},
+    {"EquatableStruct", "EquatableStruct", true},
     {"Private", "Private", true},
     {"Types", "Types", true},
     {"Methods", "Methods", true},

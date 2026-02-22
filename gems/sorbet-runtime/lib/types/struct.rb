@@ -49,3 +49,30 @@ class T::ImmutableStruct < T::InexactStruct
     raise "Cannot use `with` in #{self.class.name} because it is an immutable struct"
   end
 end
+
+class T::EquatableStruct < T::InexactStruct
+  extend T::Sig
+
+  def self.inherited(subclass)
+    super(subclass)
+
+    T::Private::ClassUtils.replace_method(subclass.singleton_class, :inherited, true) do |s|
+      super(s)
+      raise "#{self.name} is a subclass of T::EquatableStruct and cannot be subclassed"
+    end
+  end
+
+  sig { params(other: T.untyped).returns(T::Boolean) }
+  def ==(other)
+    other.is_a?(self.class) && self.class.props.all? { |p, _| send(p) == other.send(p) }
+  end
+
+  sig { params(other: T.untyped).returns(T::Boolean) }
+  def eql?(other)
+    other.is_a?(self.class) && self.class.props.all? { |p, _| send(p).eql?(other.send(p)) }
+  end
+
+  def hash
+    ([self.class] + self.class.props.map { |p, _| send(p) }).hash
+  end
+end
